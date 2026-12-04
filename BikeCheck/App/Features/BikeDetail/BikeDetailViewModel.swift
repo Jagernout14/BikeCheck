@@ -5,6 +5,8 @@
 //  Created by Роман Пичугин on 12.11.2026.
 //
 
+import Foundation
+
 final class BikeDetailViewModel {
     
     // MARK: - Public Properties
@@ -20,6 +22,8 @@ final class BikeDetailViewModel {
     var onError: ((String) -> Void)?
     var onUpdate: (() -> Void)?
     var onComponentDeleted: (() -> Void)?
+    var onBikeDeleted: (() -> Void)?
+    var onBikeRenamed: (() -> Void)?
     
     // MARK: - Initializers
     init(client: NetworkClient, bikeId: Int) {
@@ -54,6 +58,41 @@ final class BikeDetailViewModel {
                 onComponentDeleted?()
             } catch {
                 onError?((error as? NetworkError)?.userMessage ?? "Не получилось удалить компонент, попробуйте еще раз")
+            }
+        }
+    }
+    
+    func deleteBike() {
+        onLoading?(true)
+        Task { [weak self] in
+            guard let self else { return }
+            defer { onLoading?(false) }
+            do {
+                try await client.send(BikeEndpoint.delete(id: bikeId))
+                onBikeDeleted?()
+            } catch {
+                onError?((error as? NetworkError)?.userMessage ?? "Не удалось удалить велосипед, попробуйте снова")
+            }
+        }
+    }
+    
+    func renameBike(name: String) {
+        let newName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !newName.isEmpty else {
+            onError?("Неверное имя велосипеда")
+            return
+        }
+        onLoading?(true)
+        Task { [weak self] in
+            guard let self else { return }
+            defer { onLoading?(false) }
+            do {
+                let updatedBike = UpdateBike(name: newName, photoUrl: nil)
+                try await client.send(BikeEndpoint.update(id: bikeId, updatedBike))
+                load()
+                onBikeRenamed?()
+            } catch {
+                onError?((error as? NetworkError)?.userMessage ?? "Не удалось переименовать велосипед")
             }
         }
     }
