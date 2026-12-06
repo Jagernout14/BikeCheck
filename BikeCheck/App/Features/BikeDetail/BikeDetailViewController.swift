@@ -17,6 +17,8 @@ final class BikeDetailViewController: UIViewController {
     var onAddTapped: (() -> Void)?
     var onComponentTapped: ((Int) -> Void)?
     var onComponentDeleted: (() -> Void)?
+    var onBikeDeleted: (() -> Void)?
+    var onBikeRenamed: (() -> Void)?
     
     // MARK: - Initializers
     init(viewModel: BikeDetailViewModel) {
@@ -77,16 +79,62 @@ final class BikeDetailViewController: UIViewController {
         viewModel.onComponentDeleted = { [weak self] in
             self?.onComponentDeleted?()
         }
+        
+        viewModel.onBikeDeleted = { [weak self] in
+            self?.onBikeDeleted?()
+        }
+        
+        viewModel.onBikeRenamed = { [weak self] in
+            self?.onBikeRenamed?()
+        }
     }
     
     private func setupNavigationBar() {
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
+        let addButton = UIBarButtonItem(
             image: UIImage(systemName: "plus"),
             style: .plain,
             target: self,
             action: #selector(tapAddButton)
         )
+        
+        let renameAction = UIAction(title: "Переименовать", image: UIImage(systemName: "pencil")) { [weak self] _ in
+            self?.showRenameAlert()
+        }
+        let deleteAction = UIAction(title: "Удалить", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+            self?.showDeleteAlert()
+        }
+        
+        let menu = UIMenu(children: [renameAction, deleteAction])
+        let menuButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: menu)
+        
+        navigationItem.rightBarButtonItems = [addButton, menuButton]
+    }
+    
+    private func showRenameAlert() {
+        let alert = UIAlertController(title: "Переименовать велосипед", message: nil, preferredStyle: .alert)
+        alert.addTextField { textField in
+            textField.text = self.viewModel.bike?.name
+        }
+        let cancelAction = UIAlertAction(title: "Отмена", style: .cancel)
+        let saveAction = UIAlertAction(title: "Сохранить", style: .default) { [weak self, weak alert] _ in
+            let newName = alert?.textFields?.first?.text ?? ""
+            self?.viewModel.renameBike(name: newName)
+        }
+        alert.addAction(cancelAction)
+        alert.addAction(saveAction)
+        present(alert, animated: true)
+    }
+    
+    private func showDeleteAlert() {
+        let alert = UIAlertController(title: "Удаление велосипеда", message: "Удалить \(viewModel.bike?.name ?? "велосипед")? Вместе с велосипедом удалятся все сохраненные данные", preferredStyle: .alert)
+        let cancelAction = UIAlertAction(title: "Отмена", style: .cancel)
+        let deleteAction = UIAlertAction(title: "Удалить", style: .destructive) { [weak self]  _ in
+            self?.viewModel.deleteBike()
+        }
+        alert.addAction(cancelAction)
+        alert.addAction(deleteAction)
+        present(alert, animated: true)
     }
 }
 

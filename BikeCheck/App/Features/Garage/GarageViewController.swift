@@ -88,9 +88,12 @@ final class GarageViewController: UIViewController {
             }
             
             if let bike = viewModel.selectedBike {
+                garageView.setBikeCardHidden(isHidden: false)
                 UIView.transition(with: garageView, duration: 0.25, options: .transitionCrossDissolve) {
                     self.garageView.configureCard(title: bike.name, subtitle: bike.totalWeightG.kilosText)
                 }
+            } else {
+                garageView.setBikeCardHidden(isHidden: true)
             }
         }
         
