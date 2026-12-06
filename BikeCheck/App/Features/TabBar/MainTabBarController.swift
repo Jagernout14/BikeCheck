@@ -134,6 +134,16 @@ extension MainTabBarController {
             onBikeChanged()
         }
         
+        bikeViewController.onBikeRenamed = {
+            onBikeChanged()
+        }
+        
+        bikeViewController.onBikeDeleted = { [weak navigationController] in
+            guard let navigationController else { return }
+            navigationController.popViewController(animated: true)
+            onBikeChanged()
+        }
+        
         navigationController.pushViewController(bikeViewController, animated: true)
     }
     
