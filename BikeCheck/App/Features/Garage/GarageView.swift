@@ -33,6 +33,10 @@ final class GarageView: UIView {
         bikeCard.configure(title: title, subtitle: subtitle)
     }
     
+    func setBikeCardHidden(isHidden: Bool) {
+        bikeCard.isHidden = isHidden
+    }
+    
     // MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = .bcBackground
