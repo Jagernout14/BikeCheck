@@ -54,6 +54,34 @@ final class AddCatalogItemViewModel {
         self.client = client
     }
     
+    //MARK: - Public Methods
+    func create() {
+        guard !isLoading, let category else { return }
+        let newItem = NewCatalogItem(
+            name: trimmedName,
+            brand: brandValue,
+            category: category.rawValue,
+            weightG: weightValue,
+            needsService: needsService
+        )
+        
+        isLoading = true
+        onLoading?(true)
+        Task { [weak self] in
+            guard let self else { return }
+            defer {
+                isLoading = false
+                onLoading?(false)
+            }
+            do {
+                let newCatalogItem: CatalogItem = try await client.request(CatalogEndpoint.createItem(newItem))
+                onCreated?(newCatalogItem.id)
+            } catch {
+                onError?((error as? NetworkError)?.userMessage ?? "Не удалось создать компонент, попробуйте снова")
+            }
+        }
+    }
+    
     //MARK: - Private Methods
     private func validateForm() {
         let isNameValid = !trimmedName.isEmpty
