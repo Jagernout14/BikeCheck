@@ -16,6 +16,7 @@ final class CatalogViewController: UIViewController {
     
     //MARK: - Callbacks
     var onInstalledComponent: (() -> Void)?
+    var onAddButtonTapped: (() -> Void)?
     
     // MARK: - Initializers
     init(viewModel: CatalogViewModel) {
@@ -85,6 +86,10 @@ final class CatalogViewController: UIViewController {
         
         catalogView.onSearch = { [weak self] text in
             self?.viewModel.search(text)
+        }
+        
+        catalogView.onAddButtonTap = { [weak self] in
+            self?.onAddButtonTapped?()
         }
         
         viewModel.onComponentInstalled = { [weak self] in
