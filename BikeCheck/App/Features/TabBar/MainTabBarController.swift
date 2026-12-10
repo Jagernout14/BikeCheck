@@ -158,6 +158,11 @@ extension MainTabBarController {
             onInstalled()
         }
         
+        catalogViewController.onAddButtonTapped = { [weak self, weak catalogNavigationController] in
+            guard let self, let catalogNavigationController else { return }
+            self.openAddCatalogItemScreen(navigationController: catalogNavigationController)
+        }
+        
         source.present(catalogNavigationController, animated: true)
     }
     
@@ -178,6 +183,12 @@ extension MainTabBarController {
         }
         
         navigationController.pushViewController(componentViewController, animated: true)
+    }
+    
+    private func openAddCatalogItemScreen(navigationController: UINavigationController) {
+        let viewModel = AddCatalogItemViewModel(client: client)
+        let viewController = AddCatalogItemViewController(viewModel: viewModel)
+        navigationController.pushViewController(viewController, animated: true)
     }
     
     private func openAddBikeScreen(source: UIViewController, onCreated: @escaping (Int) -> Void) {
