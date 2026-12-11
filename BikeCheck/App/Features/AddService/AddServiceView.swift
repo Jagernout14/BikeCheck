@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class AddServiceView: UIView {
+final class AddServiceView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let mileageTextField = UITextField()
@@ -58,7 +61,6 @@ final class AddServiceView: UIView {
         createButton.alpha = isEnabled ? 1 : 0.5
     }
     
-    
     //MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = .bcBackground
@@ -70,6 +72,7 @@ final class AddServiceView: UIView {
         setupNoteTextView()
         setupCreateButton()
         setupTapGesture()
+        addLoadingView()
     }
     
     private func setupMileageTitleLabel() {

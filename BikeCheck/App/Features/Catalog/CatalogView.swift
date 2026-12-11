@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class CatalogView: UIView {
+final class CatalogView: UIView, LoadingDisplayable {
     
     // MARK: - Public Properties
     let collectionView: UICollectionView = {
@@ -20,6 +20,7 @@ final class CatalogView: UIView {
     }()
     
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let searchField = UITextField()
@@ -56,6 +57,7 @@ final class CatalogView: UIView {
         setupTableView()
         setupButton()
         setupConstraints()
+        addLoadingView()
     }
     
     private func setupSearchField() {
