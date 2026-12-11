@@ -61,9 +61,8 @@ final class ComponentViewController: UIViewController {
             self?.componentView.tableView.reloadData()
         }
         
-        viewModel.onLoading = { isLoading in
-            print("Component is loading: \(isLoading)")
-            //TODO: - Spinner
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.componentView.setLoading(isLoading: isLoading)
         }
         
         componentView.onAddTapped = { [weak self] in
