@@ -14,6 +14,7 @@ final class AddBikeView: UIView {
     private let nameTextField = UITextField()
     private let createButton = UIButton(type: .system)
     
+    
     //MARK: - Callbacks
     var onNameChange: ((String) -> Void)?
     var onCreateTapped: (() -> Void)?
