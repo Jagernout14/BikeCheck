@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class AddCatalogItemView: UIView {
+final class AddCatalogItemView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let nameFieldView = FormFieldView()
@@ -23,7 +26,6 @@ final class AddCatalogItemView: UIView {
     private let saveButton = UIButton(type: .system)
     private let mainStackView = UIStackView()
     private let tapGesture = UITapGestureRecognizer()
-    private let loadingView = LoadingView()
     
     //MARK: - Callbacks
     var onNameChanged: ((String) -> Void)?
@@ -62,10 +64,6 @@ final class AddCatalogItemView: UIView {
         saveButton.alpha = isEnabled ? 1 : 0.5
     }
     
-    func setLoading(isLoading: Bool) {
-        isLoading ? loadingView.show() : loadingView.hide()
-    }
-    
     //MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = .bcBackground
@@ -76,8 +74,8 @@ final class AddCatalogItemView: UIView {
         setupNeedsServiceView()
         setupMainStackView()
         setupSaveButton()
-        setupLoadingView()
         setupTapGesture()
+        addLoadingView()
     }
     
     private func setupNameFieldView() {
@@ -205,18 +203,6 @@ final class AddCatalogItemView: UIView {
             saveButton.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 16),
             saveButton.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -16),
             saveButton.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -8)
-        ])
-    }
-    
-    private func setupLoadingView() {
-        loadingView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(loadingView)
-        
-        NSLayoutConstraint.activate([
-            loadingView.topAnchor.constraint(equalTo: topAnchor),
-            loadingView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            loadingView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            loadingView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
     

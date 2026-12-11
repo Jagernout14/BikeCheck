@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class AddServiceView: UIView {
+final class AddServiceView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let mileageTextField = UITextField()
@@ -17,7 +20,6 @@ final class AddServiceView: UIView {
     private let noteTitleLabel = UILabel()
     private let noteTextView = UITextView()
     private let createButton = UIButton(type: .system)
-    private let loadingView = LoadingView()
     private let tapGesture = UITapGestureRecognizer()
     
     //MARK: - Callbacks
@@ -59,10 +61,6 @@ final class AddServiceView: UIView {
         createButton.alpha = isEnabled ? 1 : 0.5
     }
     
-    func setLoading(isLoading: Bool) {
-        isLoading ? loadingView.show() : loadingView.hide()
-    }
-    
     //MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = .bcBackground
@@ -73,8 +71,8 @@ final class AddServiceView: UIView {
         setupNoteTitleLabel()
         setupNoteTextView()
         setupCreateButton()
-        setupLoadingView()
         setupTapGesture()
+        addLoadingView()
     }
     
     private func setupMileageTitleLabel() {
@@ -199,18 +197,6 @@ final class AddServiceView: UIView {
             createButton.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -16),
             createButton.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -8),
             createButton.heightAnchor.constraint(equalToConstant: 50)
-        ])
-    }
-    
-    private func setupLoadingView() {
-        loadingView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(loadingView)
-        
-        NSLayoutConstraint.activate([
-            loadingView.topAnchor.constraint(equalTo: topAnchor),
-            loadingView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            loadingView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            loadingView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
     

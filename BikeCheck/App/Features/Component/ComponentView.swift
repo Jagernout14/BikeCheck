@@ -7,14 +7,14 @@
 
 import UIKit
 
-final class ComponentView: UIView {
+final class ComponentView: UIView, LoadingDisplayable {
     
     // MARK: - Public Properties
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let addServiceButton = UIButton(type: .system)
-    private let loadingView = LoadingView()
     
     //MARK: - Callbacks
     var onAddTapped: (() -> Void)?
@@ -34,17 +34,12 @@ final class ComponentView: UIView {
         onAddTapped?()
     }
     
-    //MARK: - Public Methods
-    func setLoading(isLoading: Bool) {
-        isLoading ? loadingView.show() : loadingView.hide()
-    }
-    
     //MARK: - Private Methods
     private func setupUI() {
         backgroundColor = .bcBackground
         setupAddServiceButton()
         setupTableView()
-        setupLoadingView()
+        addLoadingView()
     }
     
     private func setupAddServiceButton() {
@@ -76,18 +71,6 @@ final class ComponentView: UIView {
             tableView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
             tableView.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
             tableView.bottomAnchor.constraint(equalTo: addServiceButton.topAnchor, constant: -8)
-        ])
-    }
-    
-    private func setupLoadingView() {
-        loadingView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(loadingView)
-        
-        NSLayoutConstraint.activate([
-            loadingView.topAnchor.constraint(equalTo: topAnchor),
-            loadingView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            loadingView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            loadingView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
 }

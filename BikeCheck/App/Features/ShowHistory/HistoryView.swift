@@ -7,17 +7,17 @@
 
 import UIKit
 
-final class HistoryView: UIView {
+final class HistoryView: UIView, LoadingDisplayable {
     
     //MARK: - Public Properties
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let placeholder = UILabel()
     
     //MARK: - Callbacks
     //здесь обработчик нажатия на ячейку
-    
     
     //MARK: - Initializers
     override init(frame: CGRect) {
@@ -39,6 +39,7 @@ final class HistoryView: UIView {
         self.backgroundColor = .bcBackground
         setupTableView()
         setupPlaceholder()
+        addLoadingView()
     }
     
     private func setupTableView() {
@@ -62,6 +63,5 @@ final class HistoryView: UIView {
         placeholder.numberOfLines = 0
         placeholder.isHidden = true
         tableView.backgroundView = placeholder
-        
     }
 }

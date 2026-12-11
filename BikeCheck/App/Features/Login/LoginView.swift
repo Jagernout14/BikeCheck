@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class LoginView: UIView {
+final class LoginView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let titleLabel = UILabel()
@@ -83,7 +86,7 @@ final class LoginView: UIView {
         }
     }
     
-    func setLoading(_ isLoading: Bool) {
+    func setLoading(isLoading: Bool) {
         emailField.isEnabled = !isLoading
         passwordField.isEnabled = !isLoading
         confirmPasswordField.isEnabled = !isLoading
@@ -92,6 +95,7 @@ final class LoginView: UIView {
         let canSubmit = !isLoading && isSubmitEnabled
         submitButton.isEnabled = canSubmit
         submitButton.alpha = canSubmit ? 1 : 0.5
+        isLoading ? loadingView.show() : loadingView.hide()
     }
     
     // MARK: - Private Methods
@@ -107,6 +111,7 @@ final class LoginView: UIView {
         setupStackView()
         setupConstraints()
         setupActions()
+        
     }
     
     private func setupTitleLabel() {

@@ -63,7 +63,7 @@ final class LoginViewController: UIViewController {
         }
         
         viewModel.onLoading = { [weak self] isLoading in
-            self?.loginView.setLoading(isLoading)
+            self?.loginView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onError = { [weak self] message in
