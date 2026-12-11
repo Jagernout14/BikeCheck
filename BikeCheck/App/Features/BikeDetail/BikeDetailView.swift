@@ -14,6 +14,7 @@ final class BikeDetailView: UIView {
     
     // MARK: - Private Properties
     private let statsView = BikeStatsView()
+    private let loadingView = LoadingView()
     
     // MARK: - Initializers
     override init(frame: CGRect) {
@@ -28,6 +29,10 @@ final class BikeDetailView: UIView {
     // MARK: - Public Methods
     func configureStats(mileage: String, weight: String) {
         statsView.configure(mileage: mileage, weight: weight)
+    }
+    
+    func setLoading(isLoading: Bool) {
+        isLoading ? loadingView.show() : loadingView.hide()
     }
     
     // MARK: - Private Methods
@@ -53,6 +58,11 @@ final class BikeDetailView: UIView {
         addSubview(tableView)
     }
     
+    private func setupLoadingView() {
+        loadingView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(loadingView)
+    }
+    
     private func setupConstraints() {
         NSLayoutConstraint.activate([
             statsView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 16),
@@ -62,7 +72,11 @@ final class BikeDetailView: UIView {
             tableView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
             tableView.topAnchor.constraint(equalTo: statsView.bottomAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor)
+            tableView.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+            loadingView.topAnchor.constraint(equalTo: topAnchor),
+            loadingView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            loadingView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            loadingView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
 }
