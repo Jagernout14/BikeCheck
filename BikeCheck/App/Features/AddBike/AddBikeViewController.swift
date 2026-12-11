@@ -70,9 +70,8 @@ final class AddBikeViewController: UIViewController {
             self?.present(alert, animated: true)
         }
         
-        viewModel.onLoading = { isLoading in
-            //TODO: - добавить тут спиннер
-            print("Loading: \(isLoading)")
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.addBikeView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onCreated = { [weak self] newBikeId in

@@ -7,10 +7,11 @@
 
 import UIKit
 
-final class ComponentView: UIView {
+final class ComponentView: UIView, LoadingDisplayable {
     
     // MARK: - Public Properties
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let addServiceButton = UIButton(type: .system)
@@ -33,13 +34,12 @@ final class ComponentView: UIView {
         onAddTapped?()
     }
     
-    //MARK: - Public Methods
-    
     //MARK: - Private Methods
     private func setupUI() {
         backgroundColor = .bcBackground
         setupAddServiceButton()
         setupTableView()
+        addLoadingView()
     }
     
     private func setupAddServiceButton() {

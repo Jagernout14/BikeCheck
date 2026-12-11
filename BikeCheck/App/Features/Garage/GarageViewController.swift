@@ -76,8 +76,8 @@ final class GarageViewController: UIViewController {
     }
     
     private func bind() {
-        viewModel.onLoading = { isLoading in
-            print("loading:", isLoading)
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.garageView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onUpdate = { [weak self] in

@@ -7,14 +7,15 @@
 
 import UIKit
 
-final class GarageView: UIView {
+final class GarageView: UIView, LoadingDisplayable {
     
     // MARK: - Public Properties
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let bikeCard = BikeCardView()
-    
+
     //MARK: - Callbacks
     var onCardTapped: (() -> Void)?
     
@@ -42,6 +43,7 @@ final class GarageView: UIView {
         self.backgroundColor = .bcBackground
         setupBikeCard()
         setupTableView()
+        addLoadingView()
     }
     
     private func setupBikeCard() {

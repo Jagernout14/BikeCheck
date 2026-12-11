@@ -51,8 +51,8 @@ final class HistoryViewController: UIViewController {
             self?.present(alert, animated: true)
         }
         
-        viewModel.onLoading = { isLoading in
-            print("Loading \(isLoading)")
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.historyView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onUpdate = { [weak self] in

@@ -7,10 +7,11 @@
 
 import UIKit
 
-final class BikeDetailView: UIView {
+final class BikeDetailView: UIView, LoadingDisplayable {
     
     // MARK: - Public Properties
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let loadingView = LoadingView()
     
     // MARK: - Private Properties
     private let statsView = BikeStatsView()
@@ -36,6 +37,7 @@ final class BikeDetailView: UIView {
         setupStatsView()
         setupTableView()
         setupConstraints()
+        addLoadingView()
     }
     
     private func setupView() {

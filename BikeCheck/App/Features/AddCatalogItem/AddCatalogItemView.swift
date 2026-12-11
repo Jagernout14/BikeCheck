@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class AddCatalogItemView: UIView {
+final class AddCatalogItemView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let nameFieldView = FormFieldView()
@@ -72,6 +75,7 @@ final class AddCatalogItemView: UIView {
         setupMainStackView()
         setupSaveButton()
         setupTapGesture()
+        addLoadingView()
     }
     
     private func setupNameFieldView() {

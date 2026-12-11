@@ -64,8 +64,8 @@ final class BikeDetailViewController: UIViewController {
             self?.present(alert, animated: true)
         }
         
-        viewModel.onLoading = { isLoading in
-            print("loading:", isLoading)
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.bikeDetailView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onUpdate = { [weak self] in

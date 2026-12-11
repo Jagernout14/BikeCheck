@@ -71,8 +71,8 @@ final class AddCatalogItemViewController: UIViewController {
             present(alert, animated: true)
         }
         
-        viewModel.onLoading = { isLoading in
-            //TODO: - Спинер
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.addCatalogItemView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onSaveEnabledChange = { [weak self] isEnabled in

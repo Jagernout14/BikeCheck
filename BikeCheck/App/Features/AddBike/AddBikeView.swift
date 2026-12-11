@@ -7,7 +7,10 @@
 
 import UIKit
 
-final class AddBikeView: UIView {
+final class AddBikeView: UIView, LoadingDisplayable {
+    
+    //MARK: - Public Properties
+    let loadingView = LoadingView()
     
     //MARK: - Private Properties
     private let titleLabel = UILabel()
@@ -50,7 +53,7 @@ final class AddBikeView: UIView {
         setupTitleLabel()
         setupNameTextField()
         setupCreateButton()
-        
+        addLoadingView()
     }
     
     private func setupTitleLabel() {

@@ -64,8 +64,8 @@ final class AddServiceViewController: UIViewController {
             self?.onServiceCreated?()
         }
         
-        viewModel.onLoading = { isLoading in
-            //TODO: - спинер
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.addServiceView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onSaveEnabledChange = { [weak self] isEnabled in
