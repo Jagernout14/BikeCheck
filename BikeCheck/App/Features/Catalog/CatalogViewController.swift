@@ -76,8 +76,8 @@ final class CatalogViewController: UIViewController {
             self?.present(alert, animated: true)
         }
         
-        viewModel.onLoading = { isLoading in
-            print("Loading \(isLoading)")
+        viewModel.onLoading = { [weak self] isLoading in
+            self?.catalogView.setLoading(isLoading: isLoading)
         }
         
         viewModel.onUpdate = { [weak self] in

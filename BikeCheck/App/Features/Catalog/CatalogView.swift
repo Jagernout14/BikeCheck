@@ -24,6 +24,7 @@ final class CatalogView: UIView {
     // MARK: - Private Properties
     private let searchField = UITextField()
     private let addButton = UIButton(type: .system)
+    private let loadingView = LoadingView()
     
     //MARK: - Callbacks
     var onAddButtonTap: (() -> Void)?
@@ -48,6 +49,11 @@ final class CatalogView: UIView {
         onSearch?(searchField.text ?? "")
     }
     
+    //MARK: - Public Methods
+    func setLoading(isLoading: Bool) {
+        isLoading ? loadingView.show() : loadingView.hide()
+    }
+    
     // MARK: - Private Methods
     private func setupUI() {
         self.backgroundColor = .bcBackground
@@ -55,6 +61,7 @@ final class CatalogView: UIView {
         setupCollectionView()
         setupTableView()
         setupButton()
+        setupLoadingView()
         setupConstraints()
     }
     
@@ -99,6 +106,11 @@ final class CatalogView: UIView {
         addSubview(addButton)
     }
     
+    private func setupLoadingView() {
+        loadingView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(loadingView)
+    }
+    
     private func setupConstraints() {
         NSLayoutConstraint.activate([
             searchField.heightAnchor.constraint(equalToConstant: 48),
@@ -118,7 +130,11 @@ final class CatalogView: UIView {
             addButton.heightAnchor.constraint(equalToConstant: 44),
             addButton.topAnchor.constraint(equalTo: tableView.bottomAnchor),
             addButton.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -8),
-            addButton.centerXAnchor.constraint(equalTo: safeAreaLayoutGuide.centerXAnchor)
+            addButton.centerXAnchor.constraint(equalTo: safeAreaLayoutGuide.centerXAnchor),
+            loadingView.topAnchor.constraint(equalTo: topAnchor),
+            loadingView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            loadingView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            loadingView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
 }

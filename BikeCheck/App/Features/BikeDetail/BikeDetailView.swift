@@ -40,6 +40,7 @@ final class BikeDetailView: UIView {
         setupView()
         setupStatsView()
         setupTableView()
+        setupLoadingView()
         setupConstraints()
     }
     
