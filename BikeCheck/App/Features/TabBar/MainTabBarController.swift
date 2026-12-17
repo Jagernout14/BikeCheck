@@ -12,14 +12,16 @@ final class MainTabBarController: UITabBarController {
     // MARK: - Private Properties
     private let client: NetworkClient
     private let selectedBikeStorage: SelectedBikeStorageProtocol
+    private let screenFactory: ScreenFactory
     
     //MARK: - Callbacks
     var onLogout: (() -> Void)?
     
     // MARK: - Initializers
-    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol) {
+    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol, screenFactory: ScreenFactory) {
         self.client = client
         self.selectedBikeStorage = selectedBikeStorage
+        self.screenFactory = screenFactory
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -197,17 +199,16 @@ extension MainTabBarController {
     }
     
     private func openAddBikeScreen(source: UIViewController, onCreated: @escaping (Int) -> Void) {
-        let addViewModel = AddBikeViewModel(client: client)
-        let addViewController = AddBikeViewController(viewModel: addViewModel)
-        let addNavigationController = UINavigationController(rootViewController: addViewController)
-        setupNavigationBar(for: addNavigationController)
+        let addBikeViewController = screenFactory.makeAddBikeScreen()
+        let addBikeNavigationController = UINavigationController(rootViewController: addBikeViewController)
+        setupNavigationBar(for: addBikeNavigationController)
         
-        addViewController.onBikeCreated = { [weak source] bikeId in
+        addBikeViewController.onBikeCreated = { [weak source] bikeId in
             source?.dismiss(animated: true)
             onCreated(bikeId)
         }
         
-        source.present(addNavigationController, animated: true)
+        source.present(addBikeNavigationController, animated: true)
     }
     
     private func openAddServiceScreen(source: UIViewController, componentId: Int, onCreated: @escaping () -> Void) {
