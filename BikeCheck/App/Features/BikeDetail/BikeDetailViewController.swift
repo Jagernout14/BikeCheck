@@ -40,12 +40,17 @@ final class BikeDetailViewController: UIViewController {
         setupNavigationBar()
         setupTableView()
         bind()
-        viewModel.load()
+        loadBike()
     }
     
     // MARK: - Actions
     @objc private func tapAddButton() {
         onAddTapped?()
+    }
+    
+    //MARK: - Public Methods
+    func loadBike() {
+        viewModel.load()
     }
     
     // MARK: - Private Methods

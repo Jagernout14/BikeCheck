@@ -46,6 +46,11 @@ final class CatalogViewController: UIViewController {
         dismiss(animated: true)
     }
     
+    //MARK: - Public Methods
+    func installComponent(catalogId: Int) {
+        viewModel.installComponent(catalogId: catalogId)
+    }
+    
     // MARK: - Private Methods
     private func setupTableViewAndCollectionView() {
         catalogView.tableView.dataSource = self
@@ -125,7 +130,7 @@ extension CatalogViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let item = viewModel.catalogItems[indexPath.row]
-        viewModel.installComponent(catalogId: item.id)
+        installComponent(catalogId: item.id)
     }
 }
 

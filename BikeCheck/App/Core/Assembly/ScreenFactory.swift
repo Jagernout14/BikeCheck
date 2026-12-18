@@ -22,4 +22,38 @@ final class ScreenFactory {
         let vc = AddBikeViewController(viewModel: vm)
         return vc
     }
+    
+    func makeBikeDetailScreen(with bikeId: Int) -> BikeDetailViewController {
+        let vm = BikeDetailViewModel(client: client, bikeId: bikeId)
+        let vc = BikeDetailViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeCatalogScreen(with bikeId: Int) -> CatalogViewController {
+        let vm = CatalogViewModel(client: client, bikeId: bikeId)
+        let vc = CatalogViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeComponentScreen(with componentId: Int) -> ComponentViewController {
+        let vm = ComponentViewModel(client: client, componentId: componentId)
+        let vc = ComponentViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeAddCatalogItemScreen() -> AddCatalogItemViewController {
+        let vm = AddCatalogItemViewModel(client: client)
+        let vc = AddCatalogItemViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeAddServiceScreen(with componentId: Int) -> AddServiceViewController {
+        let vm = AddServiceViewModel(client: client, componentId: componentId)
+        let vc = AddServiceViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeServiceDetailScreen(with serviceDetailDisplay: ServiceDetailDisplay) -> ServiceDetailViewController {
+        ServiceDetailViewController(serviceDetailDisplay: serviceDetailDisplay)
+    }
 }
