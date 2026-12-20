@@ -22,7 +22,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let tokenStorage: TokenStorageProtocol = KeychainTokenStorage()
         let selectedBikeStorage: SelectedBikeStorageProtocol = UserDefaultsSelectedBikeStorage()
         let client = NetworkClient(storage: tokenStorage, decoder: BikeCheckCoding.decoder)
-        let screenFactory = ScreenFactory(client: client)
+        let screenFactory = ScreenFactory(client: client, selectedBikeStorage: selectedBikeStorage)
         let router = AppRouter(window: window, tokenStorage: tokenStorage, client: client, screenFactory: screenFactory, selectedBikeStorage: selectedBikeStorage)
         self.window = window
         self.router = router

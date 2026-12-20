@@ -10,13 +10,27 @@ import UIKit
 final class ScreenFactory {
     //MARK: - Private Properties
     private let client: NetworkClient
+    private let selectedBikeStorage: SelectedBikeStorageProtocol
     
     //MARK: - Initializers
-    init(client: NetworkClient) {
+    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol) {
         self.client = client
+        self.selectedBikeStorage = selectedBikeStorage
     }
     
     //MARK: - Public Methods
+    func makeGarageScreen() -> GarageViewController {
+        let vm = GarageViewModel(client: client, selectedBikeStorage: selectedBikeStorage)
+        let vc = GarageViewController(viewModel: vm)
+        return vc
+    }
+    
+    func makeHistoryScreen() -> HistoryViewController {
+        let vm = HistoryViewModel(client: client)
+        let vc = HistoryViewController(viewModel: vm)
+        return vc
+    }
+    
     func makeAddBikeScreen() -> AddBikeViewController {
         let vm = AddBikeViewModel(client: client)
         let vc = AddBikeViewController(viewModel: vm)

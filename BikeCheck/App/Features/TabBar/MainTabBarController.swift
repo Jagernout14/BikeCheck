@@ -10,17 +10,13 @@ import UIKit
 final class MainTabBarController: UITabBarController {
     
     // MARK: - Private Properties
-    private let client: NetworkClient
-    private let selectedBikeStorage: SelectedBikeStorageProtocol
     private let screenFactory: ScreenFactory
     
     //MARK: - Callbacks
     var onLogout: (() -> Void)?
     
     // MARK: - Initializers
-    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol, screenFactory: ScreenFactory) {
-        self.client = client
-        self.selectedBikeStorage = selectedBikeStorage
+    init(screenFactory: ScreenFactory) {
         self.screenFactory = screenFactory
         super.init(nibName: nil, bundle: nil)
     }
@@ -38,9 +34,27 @@ final class MainTabBarController: UITabBarController {
     
     // MARK: - Private Methods
     private func setupMainTabBar() {
-        let garageViewModel = GarageViewModel(client: client, selectedBikeStorage: selectedBikeStorage)
-        let garageViewController = GarageViewController(viewModel: garageViewModel)
+        let garageViewController = screenFactory.makeGarageScreen()
         let garageNavigationController = UINavigationController(rootViewController: garageViewController)
+        
+        garageViewController.onLogoutTapped = { [weak self] in
+            self?.onLogout?()
+        }
+        
+        garageViewController.onBikeDetailTapped = { [weak self, weak garageViewController, weak garageNavigationController] bikeId in
+            guard let self, let garageViewController, let garageNavigationController else { return }
+            openBikeDetailScreen(bikeId: bikeId, navigationController: garageNavigationController) {
+                garageViewController.loadGarage()
+            }
+        }
+        
+        garageViewController.onAddBikeTapped = { [weak self, weak garageViewController] in
+            guard let self, let garageViewController else { return }
+            openAddBikeScreen(source: garageViewController) { bikeId in
+                garageViewController.bikeCreated(id: bikeId)
+            }
+        }
+        
         garageNavigationController.tabBarItem = UITabBarItem(
             title: "Гараж",
             image: UIImage(systemName: "bicycle"),
@@ -48,27 +62,7 @@ final class MainTabBarController: UITabBarController {
         )
         setupNavigationBar(for: garageNavigationController)
         
-        garageViewController.onLogoutTapped = { [weak self] in
-            self?.onLogout?()
-        }
-        
-        garageViewController.onBikeDetailTapped = { [weak self, weak garageNavigationController] bikeId in
-            guard let self, let garageNavigationController else { return }
-            openBikeDetailScreen(bikeId: bikeId, navigationController: garageNavigationController) {
-                garageViewModel.load()
-            }
-        }
-        
-        garageViewController.onAddBikeTapped = { [weak self, weak garageViewController] in
-            guard let self, let garageViewController else { return }
-            openAddBikeScreen(source: garageViewController) { bikeId in
-                self.selectedBikeStorage.save(bikeId)
-                garageViewModel.load()
-            }
-        }
-        
-        let historyViewModel = HistoryViewModel(client: client)
-        let historyViewController = HistoryViewController(viewModel: historyViewModel)
+        let historyViewController = screenFactory.makeHistoryScreen()
         historyViewController.onServiceTapped = { [weak self, weak historyViewController] display in
             guard let self, let historyViewController else { return }
             openServiceDetailScreen(display: display, source: historyViewController)

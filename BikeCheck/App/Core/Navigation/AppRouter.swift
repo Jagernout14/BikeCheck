@@ -45,7 +45,7 @@ final class AppRouter {
     }
     
     private func showMain() {
-        let tabBar = MainTabBarController(client: client, selectedBikeStorage: selectedBikeStorage, screenFactory: screenFactory)
+        let tabBar = MainTabBarController(screenFactory: screenFactory)
         tabBar.onLogout = { [weak self] in
             guard let self else { return }
             do {
