@@ -1,5 +1,5 @@
 //
-//  AppRouter.swift
+//  AppCoordinator.swift
 //  BikeCheck
 //
 //  Created by Роман Пичугин on 08.11.2026.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class AppRouter {
+final class AppCoordinator: CoordinatorProtocol {
     
     // MARK: - Private Properties
     private let window: UIWindow

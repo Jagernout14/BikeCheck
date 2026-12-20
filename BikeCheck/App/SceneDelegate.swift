@@ -10,7 +10,7 @@ import UIKit
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     var window: UIWindow?
-    var router: AppRouter?
+    var coordinator: CoordinatorProtocol?
     
     
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
@@ -23,10 +23,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let selectedBikeStorage: SelectedBikeStorageProtocol = UserDefaultsSelectedBikeStorage()
         let client = NetworkClient(storage: tokenStorage, decoder: BikeCheckCoding.decoder)
         let screenFactory = ScreenFactory(client: client, selectedBikeStorage: selectedBikeStorage)
-        let router = AppRouter(window: window, tokenStorage: tokenStorage, client: client, screenFactory: screenFactory, selectedBikeStorage: selectedBikeStorage)
+        let coordinator = AppCoordinator(window: window, tokenStorage: tokenStorage, client: client, screenFactory: screenFactory, selectedBikeStorage: selectedBikeStorage)
         self.window = window
-        self.router = router
-        router.start()
+        self.coordinator = coordinator
+        coordinator.start()
         window.overrideUserInterfaceStyle = .dark
         window.makeKeyAndVisible()
     }
