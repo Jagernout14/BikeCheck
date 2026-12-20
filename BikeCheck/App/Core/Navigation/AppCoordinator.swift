@@ -14,6 +14,7 @@ final class AppCoordinator: CoordinatorProtocol {
     private let tokenStorage: TokenStorageProtocol
     private let selectedBikeStorage: SelectedBikeStorageProtocol
     private let screenFactory: ScreenFactory
+    private var mainTabBarCoordinator: MainTabBarCoordinator?
     
     // MARK: - Initializers
     init(window: UIWindow, tokenStorage: TokenStorageProtocol, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
@@ -42,18 +43,21 @@ final class AppCoordinator: CoordinatorProtocol {
     }
     
     private func showMain() {
-        let tabBar = MainTabBarController(screenFactory: screenFactory)
-        tabBar.onLogout = { [weak self] in
+        let coordinator = MainTabBarCoordinator(screenFactory: screenFactory)
+        mainTabBarCoordinator = coordinator
+        coordinator.start()
+        coordinator.mainTabBarController.onLogout = { [weak self] in
             guard let self else { return }
             do {
                 try self.tokenStorage.clear()
             } catch {
                 print(error.localizedDescription)
             }
-            self.selectedBikeStorage.clear()
+            selectedBikeStorage.clear()
+            mainTabBarCoordinator = nil
             self.showLogin()
         }
-        setRoot(tabBar)
+        setRoot(coordinator.mainTabBarController)
     }
     
     private func setRoot(_ viewController: UIViewController) {
