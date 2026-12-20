@@ -10,16 +10,14 @@ import UIKit
 final class MainTabBarController: UITabBarController {
     
     // MARK: - Private Properties
-    private let client: NetworkClient
-    private let selectedBikeStorage: SelectedBikeStorageProtocol
+    private let screenFactory: ScreenFactory
     
     //MARK: - Callbacks
     var onLogout: (() -> Void)?
     
     // MARK: - Initializers
-    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol) {
-        self.client = client
-        self.selectedBikeStorage = selectedBikeStorage
+    init(screenFactory: ScreenFactory) {
+        self.screenFactory = screenFactory
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -36,9 +34,27 @@ final class MainTabBarController: UITabBarController {
     
     // MARK: - Private Methods
     private func setupMainTabBar() {
-        let garageViewModel = GarageViewModel(client: client, selectedBikeStorage: selectedBikeStorage)
-        let garageViewController = GarageViewController(viewModel: garageViewModel)
+        let garageViewController = screenFactory.makeGarageScreen()
         let garageNavigationController = UINavigationController(rootViewController: garageViewController)
+        
+        garageViewController.onLogoutTapped = { [weak self] in
+            self?.onLogout?()
+        }
+        
+        garageViewController.onBikeDetailTapped = { [weak self, weak garageViewController, weak garageNavigationController] bikeId in
+            guard let self, let garageViewController, let garageNavigationController else { return }
+            openBikeDetailScreen(bikeId: bikeId, navigationController: garageNavigationController) {
+                garageViewController.loadGarage()
+            }
+        }
+        
+        garageViewController.onAddBikeTapped = { [weak self, weak garageViewController] in
+            guard let self, let garageViewController else { return }
+            openAddBikeScreen(source: garageViewController) { bikeId in
+                garageViewController.bikeCreated(id: bikeId)
+            }
+        }
+        
         garageNavigationController.tabBarItem = UITabBarItem(
             title: "Гараж",
             image: UIImage(systemName: "bicycle"),
@@ -46,27 +62,7 @@ final class MainTabBarController: UITabBarController {
         )
         setupNavigationBar(for: garageNavigationController)
         
-        garageViewController.onLogoutTapped = { [weak self] in
-            self?.onLogout?()
-        }
-        
-        garageViewController.onBikeDetailTapped = { [weak self, weak garageNavigationController] bikeId in
-            guard let self, let garageNavigationController else { return }
-            openBikeDetailScreen(bikeId: bikeId, navigationController: garageNavigationController) {
-                garageViewModel.load()
-            }
-        }
-        
-        garageViewController.onAddBikeTapped = { [weak self, weak garageViewController] in
-            guard let self, let garageViewController else { return }
-            openAddBikeScreen(source: garageViewController) { bikeId in
-                self.selectedBikeStorage.save(bikeId)
-                garageViewModel.load()
-            }
-        }
-        
-        let historyViewModel = HistoryViewModel(client: client)
-        let historyViewController = HistoryViewController(viewModel: historyViewModel)
+        let historyViewController = screenFactory.makeHistoryScreen()
         historyViewController.onServiceTapped = { [weak self, weak historyViewController] display in
             guard let self, let historyViewController else { return }
             openServiceDetailScreen(display: display, source: historyViewController)
@@ -115,12 +111,11 @@ final class MainTabBarController: UITabBarController {
 extension MainTabBarController {
     
     private func openBikeDetailScreen(bikeId: Int, navigationController: UINavigationController, onBikeChanged: @escaping () -> Void) {
-        let bikeViewModel = BikeDetailViewModel(client: client, bikeId: bikeId)
-        let bikeViewController = BikeDetailViewController(viewModel: bikeViewModel)
+        let bikeViewController = screenFactory.makeBikeDetailScreen(with: bikeId)
         bikeViewController.onAddTapped = { [weak self, weak bikeViewController] in
             guard let self, let bikeViewController else { return }
-            openCatalogScreen(bikeId: bikeId, source: bikeViewController) {
-                bikeViewModel.load()
+            openCatalogScreen(bikeId: bikeId, source: bikeViewController) { [weak bikeViewController] in
+                bikeViewController?.loadBike()
                 onBikeChanged()
             }
         }
@@ -148,8 +143,7 @@ extension MainTabBarController {
     }
     
     private func openCatalogScreen(bikeId: Int, source: UIViewController, onInstalled: @escaping () -> Void) {
-        let catalogViewModel = CatalogViewModel(client: client, bikeId: bikeId)
-        let catalogViewController = CatalogViewController(viewModel: catalogViewModel)
+        let catalogViewController = screenFactory.makeCatalogScreen(with: bikeId)
         let catalogNavigationController = UINavigationController(rootViewController: catalogViewController)
         setupNavigationBar(for: catalogNavigationController)
         
@@ -158,10 +152,10 @@ extension MainTabBarController {
             onInstalled()
         }
         
-        catalogViewController.onAddButtonTapped = { [weak self, weak catalogNavigationController] in
-            guard let self, let catalogNavigationController else { return }
+        catalogViewController.onAddButtonTapped = { [weak self, weak catalogNavigationController, weak catalogViewController] in
+            guard let self, let catalogNavigationController, let catalogViewController else { return }
             self.openAddCatalogItemScreen(navigationController: catalogNavigationController) { id in
-                catalogViewModel.installComponent(catalogId: id)
+                catalogViewController.installComponent(catalogId: id)
             }
         }
         
@@ -169,13 +163,12 @@ extension MainTabBarController {
     }
     
     private func openComponentScreen(componentId: Int, navigationController: UINavigationController) {
-        let componentViewModel = ComponentViewModel(client: client, componentId: componentId)
-        let componentViewController = ComponentViewController(viewModel: componentViewModel)
+        let componentViewController = screenFactory.makeComponentScreen(with: componentId)
         
         componentViewController.onAddServiceTapped = { [weak self, weak componentViewController] in
             guard let self, let componentViewController else { return }
-            openAddServiceScreen(source: componentViewController, componentId: componentId) {
-                componentViewModel.load()
+            openAddServiceScreen(source: componentViewController, componentId: componentId) { [weak componentViewController] in
+                componentViewController?.loadComponent()
             }
         }
         
@@ -188,8 +181,7 @@ extension MainTabBarController {
     }
     
     private func openAddCatalogItemScreen(navigationController: UINavigationController, onCreated: @escaping (Int) -> Void) {
-        let viewModel = AddCatalogItemViewModel(client: client)
-        let viewController = AddCatalogItemViewController(viewModel: viewModel)
+        let viewController = screenFactory.makeAddCatalogItemScreen()
         viewController.onCreatedItem = { id in
             onCreated(id)
         }
@@ -197,22 +189,20 @@ extension MainTabBarController {
     }
     
     private func openAddBikeScreen(source: UIViewController, onCreated: @escaping (Int) -> Void) {
-        let addViewModel = AddBikeViewModel(client: client)
-        let addViewController = AddBikeViewController(viewModel: addViewModel)
-        let addNavigationController = UINavigationController(rootViewController: addViewController)
-        setupNavigationBar(for: addNavigationController)
+        let addBikeViewController = screenFactory.makeAddBikeScreen()
+        let addBikeNavigationController = UINavigationController(rootViewController: addBikeViewController)
+        setupNavigationBar(for: addBikeNavigationController)
         
-        addViewController.onBikeCreated = { [weak source] bikeId in
+        addBikeViewController.onBikeCreated = { [weak source] bikeId in
             source?.dismiss(animated: true)
             onCreated(bikeId)
         }
         
-        source.present(addNavigationController, animated: true)
+        source.present(addBikeNavigationController, animated: true)
     }
     
     private func openAddServiceScreen(source: UIViewController, componentId: Int, onCreated: @escaping () -> Void) {
-        let addServiceViewModel = AddServiceViewModel(client: client, componentId: componentId)
-        let addServiceViewController = AddServiceViewController(viewModel: addServiceViewModel)
+        let addServiceViewController = screenFactory.makeAddServiceScreen(with: componentId)
         let addServiceNavigationController = UINavigationController(rootViewController: addServiceViewController)
         setupNavigationBar(for: addServiceNavigationController)
         
@@ -225,7 +215,7 @@ extension MainTabBarController {
     }
     
     private func openServiceDetailScreen(display: ServiceDetailDisplay, source: UIViewController) {
-        let serviceDetailViewController = ServiceDetailViewController(serviceDetailDisplay: display)
+        let serviceDetailViewController = screenFactory.makeServiceDetailScreen(with: display)
         let serviceDetailNavigationController = UINavigationController(rootViewController: serviceDetailViewController)
         setupNavigationBar(for: serviceDetailNavigationController)
         source.present(serviceDetailNavigationController, animated: true)

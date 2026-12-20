@@ -56,6 +56,11 @@ final class GarageViewModel {
         onUpdate?()
     }
     
+    func bikeCreated(id: Int) {
+        selectedBikeStorage.save(id)
+        load()
+    }
+    
     // MARK: - Private Methods
     private func resolveSelectedBike() {
         guard !bikes.isEmpty else {

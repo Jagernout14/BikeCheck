@@ -14,13 +14,15 @@ final class AppRouter {
     private let tokenStorage: TokenStorageProtocol
     private let selectedBikeStorage: SelectedBikeStorageProtocol
     private let client: NetworkClient
+    private let screenFactory: ScreenFactory
     
     // MARK: - Initializers
-    init(window: UIWindow, tokenStorage: TokenStorageProtocol, client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol) {
+    init(window: UIWindow, tokenStorage: TokenStorageProtocol, client: NetworkClient, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
         self.window = window
         self.tokenStorage = tokenStorage
         self.selectedBikeStorage = selectedBikeStorage
         self.client = client
+        self.screenFactory = screenFactory
     }
     
     // MARK: - Public Methods
@@ -43,7 +45,7 @@ final class AppRouter {
     }
     
     private func showMain() {
-        let tabBar = MainTabBarController(client: client, selectedBikeStorage: selectedBikeStorage)
+        let tabBar = MainTabBarController(screenFactory: screenFactory)
         tabBar.onLogout = { [weak self] in
             guard let self else { return }
             do {

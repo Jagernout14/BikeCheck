@@ -36,6 +36,11 @@ final class ComponentViewController: UIViewController {
         super.viewDidLoad()
         setupTableView()
         bind()
+        loadComponent()
+    }
+    
+    //MARK: - Public Methods
+    func loadComponent() {
         viewModel.load()
     }
     
