@@ -13,15 +13,13 @@ final class AppCoordinator: CoordinatorProtocol {
     private let window: UIWindow
     private let tokenStorage: TokenStorageProtocol
     private let selectedBikeStorage: SelectedBikeStorageProtocol
-    private let client: NetworkClient
     private let screenFactory: ScreenFactory
     
     // MARK: - Initializers
-    init(window: UIWindow, tokenStorage: TokenStorageProtocol, client: NetworkClient, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
+    init(window: UIWindow, tokenStorage: TokenStorageProtocol, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
         self.window = window
         self.tokenStorage = tokenStorage
         self.selectedBikeStorage = selectedBikeStorage
-        self.client = client
         self.screenFactory = screenFactory
     }
     
@@ -36,8 +34,7 @@ final class AppCoordinator: CoordinatorProtocol {
     
     // MARK: - Private Methods
     private func showLogin() {
-        let viewModel = LoginViewModel(client: client, tokenStorage: tokenStorage)
-        let viewController = LoginViewController(viewModel: viewModel)
+        let viewController = screenFactory.makeLoginScreen()
         viewController.onLoginSuccess = { [weak self] in
             self?.showMain()
         }

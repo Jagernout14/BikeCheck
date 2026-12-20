@@ -22,8 +22,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let tokenStorage: TokenStorageProtocol = KeychainTokenStorage()
         let selectedBikeStorage: SelectedBikeStorageProtocol = UserDefaultsSelectedBikeStorage()
         let client = NetworkClient(storage: tokenStorage, decoder: BikeCheckCoding.decoder)
-        let screenFactory = ScreenFactory(client: client, selectedBikeStorage: selectedBikeStorage)
-        let coordinator = AppCoordinator(window: window, tokenStorage: tokenStorage, client: client, screenFactory: screenFactory, selectedBikeStorage: selectedBikeStorage)
+        let screenFactory = ScreenFactory(client: client, selectedBikeStorage: selectedBikeStorage, tokenStorage: tokenStorage)
+        let coordinator = AppCoordinator(window: window, tokenStorage: tokenStorage, screenFactory: screenFactory, selectedBikeStorage: selectedBikeStorage)
         self.window = window
         self.coordinator = coordinator
         coordinator.start()
