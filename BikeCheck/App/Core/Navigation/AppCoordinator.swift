@@ -46,7 +46,7 @@ final class AppCoordinator: CoordinatorProtocol {
         let coordinator = MainTabBarCoordinator(screenFactory: screenFactory)
         mainTabBarCoordinator = coordinator
         coordinator.start()
-        coordinator.mainTabBarController.onLogout = { [weak self] in
+        coordinator.onLogout = { [weak self] in
             guard let self else { return }
             do {
                 try self.tokenStorage.clear()
