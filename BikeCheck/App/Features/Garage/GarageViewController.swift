@@ -38,7 +38,7 @@ final class GarageViewController: UIViewController {
         setupTableView()
         setupNavigationBar()
         bind()
-        viewModel.load()
+        loadGarage()
     }
     
     // MARK: - Actions
@@ -48,6 +48,15 @@ final class GarageViewController: UIViewController {
     
     @objc private func tapAdd() {
         onAddBikeTapped?()
+    }
+    
+    //MARK: - Public Methods
+    func loadGarage() {
+        viewModel.load()
+    }
+    
+    func bikeCreated(id: Int) {
+        viewModel.bikeCreated(id: id)
     }
     
     //MARK: - Private Methods
