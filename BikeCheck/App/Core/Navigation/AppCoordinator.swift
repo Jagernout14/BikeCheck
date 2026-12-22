@@ -1,5 +1,5 @@
 //
-//  AppRouter.swift
+//  AppCoordinator.swift
 //  BikeCheck
 //
 //  Created by Роман Пичугин on 08.11.2026.
@@ -7,21 +7,20 @@
 
 import UIKit
 
-final class AppRouter {
+final class AppCoordinator: CoordinatorProtocol {
     
     // MARK: - Private Properties
     private let window: UIWindow
     private let tokenStorage: TokenStorageProtocol
     private let selectedBikeStorage: SelectedBikeStorageProtocol
-    private let client: NetworkClient
     private let screenFactory: ScreenFactory
+    private var mainTabBarCoordinator: MainTabBarCoordinator?
     
     // MARK: - Initializers
-    init(window: UIWindow, tokenStorage: TokenStorageProtocol, client: NetworkClient, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
+    init(window: UIWindow, tokenStorage: TokenStorageProtocol, screenFactory: ScreenFactory, selectedBikeStorage: SelectedBikeStorageProtocol) {
         self.window = window
         self.tokenStorage = tokenStorage
         self.selectedBikeStorage = selectedBikeStorage
-        self.client = client
         self.screenFactory = screenFactory
     }
     
@@ -36,8 +35,7 @@ final class AppRouter {
     
     // MARK: - Private Methods
     private func showLogin() {
-        let viewModel = LoginViewModel(client: client, tokenStorage: tokenStorage)
-        let viewController = LoginViewController(viewModel: viewModel)
+        let viewController = screenFactory.makeLoginScreen()
         viewController.onLoginSuccess = { [weak self] in
             self?.showMain()
         }
@@ -45,18 +43,21 @@ final class AppRouter {
     }
     
     private func showMain() {
-        let tabBar = MainTabBarController(screenFactory: screenFactory)
-        tabBar.onLogout = { [weak self] in
+        let coordinator = MainTabBarCoordinator(screenFactory: screenFactory)
+        mainTabBarCoordinator = coordinator
+        coordinator.start()
+        coordinator.onLogout = { [weak self] in
             guard let self else { return }
             do {
                 try self.tokenStorage.clear()
             } catch {
                 print(error.localizedDescription)
             }
-            self.selectedBikeStorage.clear()
+            selectedBikeStorage.clear()
+            mainTabBarCoordinator = nil
             self.showLogin()
         }
-        setRoot(tabBar)
+        setRoot(coordinator.mainTabBarController)
     }
     
     private func setRoot(_ viewController: UIViewController) {

@@ -25,7 +25,7 @@ The app talks to its own backend, [BikeCheck-API](https://github.com/Jagernout14
 ## Tech stack
 
 - Swift, UIKit, programmatic layout with Auto Layout (no storyboards)
-- MVVM with closure-based bindings
+- MVVM + Coordinators with closure-based bindings
 - Swift concurrency with main actor isolation by default (Xcode 26 build setting)
 - Networking: `URLSession` + `async/await`, protocol-oriented `Endpoint` and one generic `NetworkClient`
 - `Codable` with snake_case mapping, typed `NetworkError` with user-facing messages
@@ -35,12 +35,15 @@ The app talks to its own backend, [BikeCheck-API](https://github.com/Jagernout14
 ## Architecture
 
 ```
-SceneDelegate → AppRouter → LoginViewController
-                          → MainTabBarController → Garage / History
+SceneDelegate → AppCoordinator → LoginViewController
+                               → MainTabBarCoordinator → GarageCoordinator  → garage, bike, catalog, component, forms
+                                                       → HistoryCoordinator → history, service details
 ```
 
-- **AppRouter** owns the window root and switches between login and the main tab bar (log in, log out).
-- **MainTabBarController** builds the screens and handles navigation between them. Screens don't know about each other: each one reports events through closures, and the tab bar decides what to open next.
+- **AppCoordinator** owns the window root and switches between login and the main flow (log in, log out).
+- **MainTabBarCoordinator** creates the tab bar and one child coordinator per tab. Log out travels up through closures: Garage → tab bar → app. The whole main flow is then released.
+- **GarageCoordinator** and **HistoryCoordinator** own their navigation controllers and decide which screen to open next. Screens don't know about each other or about coordinators: they only report events through closures.
+- **ScreenFactory** builds every screen with its view model and dependencies, so coordinators deal only with navigation.
 - **Every screen is split into three parts:** a `UIView` subclass for the layout, a `ViewModel` for state and network calls, and a `ViewController` that binds them together.
 - **Shared UI** lives in `Core/UI`: reusable cells, `FormFieldView`, and `LoadingView` with the `LoadingDisplayable` protocol, which gives any view a full-screen loading indicator through a default implementation.
 
@@ -49,13 +52,14 @@ SceneDelegate → AppRouter → LoginViewController
 ```
 BikeCheck/App
 ├── Core
+│   ├── Assembly     # ScreenFactory
 │   ├── API          # base URL, JSON coding, endpoints per resource
 │   ├── Network      # Endpoint protocol, NetworkClient, NetworkError
 │   ├── Storage      # Keychain token storage, selected bike storage
-│   ├── Navigation   # AppRouter
+│   ├── Navigation   # CoordinatorProtocol, AppCoordinator
 │   ├── UI           # shared views and cells
-│   └── Extensions   # date and weight formatting
-├── Features         # one folder per screen: View, ViewModel, ViewController
+│   └── Extensions   # date and weight formatting, navigation bar appearance
+├── Features         # one folder per screen: View, ViewModel, ViewController (+ flow coordinators)
 ├── Models           # Codable models matching the API
 └── Resources        # assets, colors
 ```
@@ -74,4 +78,4 @@ The base URL is set in `Core/API/BikeCheckEndpoint.swift`. To use a real iPhone,
 - Move all text fields to the shared `FormFieldView`
 - Empty states for Garage, bike and catalog search
 - Bike photos
-- Coordinators for navigation
+- Return to the login screen when the session expires

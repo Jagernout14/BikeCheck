@@ -11,14 +11,22 @@ final class ScreenFactory {
     //MARK: - Private Properties
     private let client: NetworkClient
     private let selectedBikeStorage: SelectedBikeStorageProtocol
+    private let tokenStorage: TokenStorageProtocol
     
     //MARK: - Initializers
-    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol) {
+    init(client: NetworkClient, selectedBikeStorage: SelectedBikeStorageProtocol, tokenStorage: TokenStorageProtocol) {
         self.client = client
         self.selectedBikeStorage = selectedBikeStorage
+        self.tokenStorage = tokenStorage
     }
     
     //MARK: - Public Methods
+    func makeLoginScreen() -> LoginViewController {
+        let vm = LoginViewModel(client: client, tokenStorage: tokenStorage)
+        let vc = LoginViewController(viewModel: vm)
+        return vc
+    }
+    
     func makeGarageScreen() -> GarageViewController {
         let vm = GarageViewModel(client: client, selectedBikeStorage: selectedBikeStorage)
         let vc = GarageViewController(viewModel: vm)
